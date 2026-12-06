@@ -6,7 +6,7 @@ const {seasonForDate, seasonalPun, NEW_YEAR_SCENES, MARDI_SCENES, RAMADAN_SCENES
 const boundaries = [[new Date(2026,8,30,23,59,59),''],[new Date(2026,9,1),'halloween'],
   [new Date(2026,9,31,23,59,59),'halloween'],[new Date(2026,10,1),'fall'],
   [new Date(2026,10,26,23,59,59),'fall'],[new Date(2026,10,27),''],[new Date(2027,9,20),''],
-  [new Date(2026,11,24,23,59,59),''],[new Date(2026,11,25),'nye'],
+  [new Date(2026,11,5,23,59,59),''],[new Date(2026,11,6),'boards'],[new Date(2026,11,24,23,59,59),'boards'],[new Date(2026,11,25),'nye'],
   [new Date(2026,11,31,23,59,59),'nye'],[new Date(2027,0,1),'newyear'],
   [new Date(2027,0,1,23,59,59),'newyear'],[new Date(2027,0,2),''],
   [new Date(2027,0,5,23,59,59),''],[new Date(2027,0,6),'mardi'],
@@ -121,6 +121,16 @@ for (const reduced of [false,true]) {
   }
   assert.equal(dmvActions.size,3);
   date=new Date(2027,4,1);ticks[0]();assert(!classes.has('beach'));assert(classes.has('dmv'));assert(!get('new-year-note').hidden);
+  const {BOARD_SCENES}=require('../js/countdown.js');
+  date=new Date(2026,11,6);ticks[0]();assert(classes.has('boards'));assert(!get('new-year-note').hidden);
+  const boardActions=new Set();
+  for(let i=0;i<7;i++) {
+    scope.testButton.events.click();boardActions.add(scope.testButton.dataset.activity);
+    const scene=BOARD_SCENES.find(scene=>scene.activity===scope.testButton.dataset.activity);
+    assert.equal(scope.testMessage.textContent,scene.pun+' '+scene.affirmation);
+  }
+  assert.equal(boardActions.size,7);
+  date=new Date(2026,11,25);ticks[0]();assert(!classes.has('boards'));assert.equal(root.dataset.season,'nye');
   date=new Date(2027,6,1);ticks[0]();assert(get('countdown').hidden);assert(!get('celebration').hidden);
   if(reduced)assert.equal(frames,0);
 }

@@ -1,6 +1,7 @@
 import SwiftUI
 
 enum Palette {
+    static let boardBackground = LinearGradient(colors: [Color(red:0.96,green:0.92,blue:0.95),Color(red:0.96,green:0.92,blue:0.84)],startPoint:.topLeading,endPoint:.bottomTrailing)
     static let dmvBackground = LinearGradient(colors: [Color(red:0.91,green:0.93,blue:0.97),Color(red:0.97,green:0.89,blue:0.91)],startPoint:.topLeading,endPoint:.bottomTrailing)
     static let beachBackground = LinearGradient(colors: [Color(red:0.84,green:0.92,blue:0.90),Color(red:0.96,green:0.91,blue:0.81)], startPoint:.topLeading,endPoint:.bottomTrailing)
     static let ramadanBackground = LinearGradient(colors: [Color(red:0.86,green:0.90,blue:0.95),Color(red:0.96,green:0.92,blue:0.84)], startPoint:.topLeading,endPoint:.bottomTrailing)
@@ -37,6 +38,10 @@ struct CountdownCard: View {
                 Text("Alhamdulillah").font(.subheadline)
                 if expanded { verse }
             } else {
+                if state.season == "boards" {
+                    Text("YOU DID IT, DR. MIMI!").font(.system(compact ? .caption2 : .subheadline,design:.serif)).lineLimit(1).minimumScaleFactor(0.75)
+                    if expanded { Text("Congratulations on passing your pediatric boards!").font(.caption) }
+                }
                 if state.season == "dmv" { Text("All roads lead to you").font(.system(compact ? .caption2 : .subheadline,design:.serif)).lineLimit(1).minimumScaleFactor(0.75) }
                 if state.season == "beach" { Text("Shore looks good on you").font(.system(compact ? .caption2 : .subheadline,design:.serif)).lineLimit(1).minimumScaleFactor(0.75) }
                 if state.season == "ramadan" { Text("Ramadan Mubarak, meri jaan").font(.system(compact ? .caption2 : .subheadline,design:.serif)).lineLimit(1).minimumScaleFactor(0.75) }
@@ -47,7 +52,7 @@ struct CountdownCard: View {
                     if expanded { Text(state.season == "newyear" ? "Your graduation year is here." : "The best is yet to come.").font(.caption) }
                 }
                 HStack(alignment: .center, spacing: compact ? 4 : 12) {
-                    DoctorBunny(activity: activity, halloween: state.halloween, fall: state.season == "fall", newYear: state.newYear, mardi: state.season == "mardi", ramadan: state.season == "ramadan", beach: state.season == "beach")
+                    DoctorBunny(activity: activity, halloween: state.halloween, fall: state.season == "fall", newYear: state.newYear, mardi: state.season == "mardi", beach: state.season == "beach", ramadan: state.season == "ramadan")
                         .frame(width: compact ? 46 : (expanded ? 110 : 54), height: compact ? 58 : (expanded ? 122 : 60))
                     VStack(alignment: .leading, spacing: 0) {
                         Text(state.days.formatted())
@@ -106,6 +111,7 @@ struct DoctorBunny: View {
             let ink = Color(red: 0.533, green: 0.416, blue: 0.463)
             let cream = Color(red: 1, green: 0.977, blue: 0.933)
             let blush = Color(red: 0.953, green: 0.753, blue: 0.812)
+            let peach = Color(red:0.89,green:0.78,blue:0.60)
             let lavender = Color(red: 0.882, green: 0.863, blue: 0.925)
             func oval(_ x: CGFloat, _ y: CGFloat, _ w: CGFloat, _ h: CGFloat, _ fill: Color, outline: Bool = true) {
                 let p = Path(ellipseIn: CGRect(x: x, y: y, width: w, height: h))
@@ -218,6 +224,28 @@ struct DoctorBunny: View {
                 for i in 0..<13 { let a=Double(i)*Double.pi/12;oval(87+24*cos(a),119+17*sin(a),5,5,i.isMultiple(of:2) ? sage : lavender,outline:false) }
             }
             switch activity {
+            case .boardWonder:
+                line([CGPoint(x:137,y:133),CGPoint(x:145,y:80),CGPoint(x:134,y:68)])
+                oval(125,59,19,17,cream)
+                context.draw(Text("?").font(.system(size:20)).foregroundColor(Palette.pink),at:CGPoint(x:156,y:45))
+            case .boardBalloons:
+                for (x,y,color) in [(CGFloat(25),CGFloat(42),blush),(CGFloat(151),CGFloat(30),lavender)] {
+                    line([CGPoint(x:x,y:y+18),CGPoint(x:130,y:142)],width:1.5)
+                    oval(x-12,y-17,24,34,color)
+                }
+            case .boardCertificate:
+                box(60,135,64,40,Color(red:0.98,green:0.96,blue:0.91))
+                context.draw(Text("PASSED").font(.system(size:9)).foregroundColor(ink),at:CGPoint(x:92,y:146))
+                line([CGPoint(x:77,y:158),CGPoint(x:85,y:166),CGPoint(x:107,y:153)],color:Palette.pink,width:3)
+            case .boardTeddy:
+                let tan = Color(red:0.85,green:0.70,blue:0.55)
+                oval(68,130,16,16,tan);oval(96,130,16,16,tan)
+                oval(68,147,44,38,tan);oval(69,131,42,34,tan)
+                oval(80,143,4,4,ink,outline:false);oval(96,143,4,4,ink,outline:false);oval(85,150,10,8,cream)
+            case .boardCake:
+                box(64,146,54,28,blush);box(64,141,54,9,cream)
+                line([CGPoint(x:91,y:140),CGPoint(x:91,y:125)],color:lavender,width:3)
+                oval(88,114,6,10,Color(red:0.87,green:0.73,blue:0.47),outline:false)
             case .museum:
                 var roof=Path();roof.move(to:CGPoint(x:114,y:135));roof.addLine(to:CGPoint(x:138,y:121));roof.addLine(to:CGPoint(x:162,y:135));roof.closeSubpath()
                 context.fill(roof,with:.color(lavender));context.stroke(roof,with:.color(ink),lineWidth:1.5)

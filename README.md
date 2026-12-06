@@ -152,3 +152,15 @@ The DC, Maryland and Virginia theme runs May 1–June 30, 2027 in the device’s
 | Virginia trail walk | Virginia is for lovers. I’m here for you. | One step at a time, meri jaan. You are so close to your next adventure. |
 
 Website and bundled app share the interactive artwork. Native widgets and Scriptable rotate the matching poses and messages on their existing refresh schedules. Rebuild the native targets or replace the Scriptable script to receive these changes; native visual verification requires an Apple device or Xcode.
+
+## Pediatric boards celebration — December 2026
+
+December 6–24, 2026 (device-local time) celebrates Dr. Mimi passing her pediatric board exams. At midnight December 25 it retires permanently and the existing New Year countdown takes over. Residency dates and the July 1, 2027 celebration remain unchanged.
+
+The rose, lavender, and soft gold theme says “YOU DID IT, DR. MIMI!” and “Congratulations on passing your pediatric boards! All your hard work paid off, meri jaan.” Tap the bunny to cycle seven paired scenes and encouragements: happy hops, scratching its head (“I can’t believe I passed boards!”), a well-earned nap, balloons, a passed-exam certificate, a teddy patient, and celebration cake. Automatic rotation includes resting pauses. Reduced Motion retains all scenes as still poses. Balloons are used for the requested popping-bottles/balloons scene.
+
+The website and bundled Apple apps share animated artwork. Native and Scriptable widgets have matching still poses, messages, and palette on their existing half-hour schedules; the OS controls refresh delivery. Rebuild/reinstall both Apple apps/widgets and replace the installed Scriptable script to receive the update. Local preview: `http://127.0.0.1:8088/?preview=boards`.
+
+Boards verification: JavaScript seasonal tests, 340 Scriptable widget/in-app scenarios, seven distinct Scriptable scene drawings, and Swift Foundation checks in four timezones pass. Unsigned macOS and iOS Simulator app/widget builds pass. Browser checks cover 320/390/768/1440 widths, all seven tap scenes, live countdown, Reduced Motion, December 25 rollover, and direct-load residency celebration with Arabic RTL. Device installation and actual widget refresh delivery remain unverified.
+
+The boards theme includes sparse pastel confetti raining across the viewport, shared by the website and bundled Apple apps. It ignores pointer input, stops when the theme retires, and is disabled for Reduced Motion. Widgets retain their still artwork.

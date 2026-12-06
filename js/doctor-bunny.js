@@ -212,6 +212,37 @@
         line([[143,169],[143,184]],'#8f7b6b',3);line([[122,143],[126,183]],'#8f7b6b',3);ellipse(121,148,8,9,cream);
       }
     }
+    if(season()==='boards') {
+      if(activity==='celebrate') { heart(23,62,1);heart(153,47,1); }
+      if(activity==='boardWonder') {
+        line([[137,133],[145,80],[134+wiggle*3,68]],ink,3);ellipse(134+wiggle*3,68,10,8,cream);
+        text('?',153,53,22);
+      }
+      if(activity==='boardBalloons') {
+        for(const [x,y,color] of [[25,42,pink],[151,30,lavender]]) {
+          const float=slow*4;line([[x,y+float+16],[130,142]],'#ad93ae',1.5);
+          if(!motion.matches && t>3.2) {
+            const spread=Math.min(18,(t-3.2)*16);
+            for(let i=0;i<6;i++) {const a=i*Math.PI/3;line([[x+Math.cos(a)*spread,y+float+Math.sin(a)*spread],[x+Math.cos(a)*(spread+5),y+float+Math.sin(a)*(spread+5)]],color,3);}
+          } else {ellipse(x,y+float,13,18,color);shape(`M${x-3} ${y+float+18}L${x+3} ${y+float+18}L${x} ${y+float+14}Z`,color);}
+        }
+        ellipse(130,142,9,8,cream);
+      }
+      if(activity==='boardCertificate') {
+        box(60,135,64,40,'#faf4e8');text('PASSED',70,148,10);
+        line([[77,158],[85,166],[107,153]],'#789e8f',3);ellipse(59,153,8,9,cream);ellipse(126,153,8,9,cream);
+      }
+      if(activity==='boardTeddy') {
+        ellipse(76,138,8,8,'#d8b28d');ellipse(104,138,8,8,'#d8b28d');
+        ellipse(90,166,22,19,'#d8b28d');ellipse(90,148,21,17,'#d8b28d');
+        ellipse(82,146,2,2,ink,null);ellipse(98,146,2,2,ink,null);ellipse(90,154,5,4,cream);
+        ellipse(67,164,8,8,cream);ellipse(114,164,8,8,cream);
+      }
+      if(activity==='boardCake') {
+        box(64,146,54,28,pink);box(64,141,54,9,cream);line([[91,140],[91,125]],'#ad93ae',3);
+        ellipse(91,119,3,5+slow,'#dfba77',null);ellipse(61,160,8,8,cream);ellipse(122,160,8,8,cream);
+      }
+    }
     if(season()==='beach') {
       ellipse(90,184,57,8,'#ead8b6',null);
       ellipse(148,36,12,12,'#efd18c',null);
@@ -323,9 +354,44 @@
   function chooseMessage(next){
     if(finished) return 'You did it, Dr. Mimi. So proud of you!';
     const turn=messageIndex++;
+    if(season()==='boards') {
+      const scene=BOARD_SCENES.find(scene=>scene.activity===next);
+      return scene ? `${scene.pun} ${scene.affirmation}` : 'YOU DID IT, DR. MIMI! All your hard work paid off, meri jaan.';
+    }
     if(season()==='dmv') {
       const scene=DMV_SCENES.find(scene=>scene.activity===next);
       return scene ? `${scene.pun} ${scene.affirmation}` : 'Three places, one favorite person. Almost home, meri jaan.';
+    }
+    if(season()==='boards') {
+      if(activity==='celebrate') { heart(23,62,1);heart(153,47,1); }
+      if(activity==='boardWonder') {
+        line([[137,133],[145,80],[134+wiggle*3,68]],ink,3);ellipse(134+wiggle*3,68,10,8,cream);
+        text('?',153,53,22);
+      }
+      if(activity==='boardBalloons') {
+        for(const [x,y,color] of [[25,42,pink],[151,30,lavender]]) {
+          const float=slow*4;line([[x,y+float+16],[130,142]],'#ad93ae',1.5);
+          if(!motion.matches && t>3.2) {
+            const spread=Math.min(18,(t-3.2)*16);
+            for(let i=0;i<6;i++) {const a=i*Math.PI/3;line([[x+Math.cos(a)*spread,y+float+Math.sin(a)*spread],[x+Math.cos(a)*(spread+5),y+float+Math.sin(a)*(spread+5)]],color,3);}
+          } else {ellipse(x,y+float,13,18,color);shape(`M${x-3} ${y+float+18}L${x+3} ${y+float+18}L${x} ${y+float+14}Z`,color);}
+        }
+        ellipse(130,142,9,8,cream);
+      }
+      if(activity==='boardCertificate') {
+        box(60,135,64,40,'#faf4e8');text('PASSED',70,148,10);
+        line([[77,158],[85,166],[107,153]],'#789e8f',3);ellipse(59,153,8,9,cream);ellipse(126,153,8,9,cream);
+      }
+      if(activity==='boardTeddy') {
+        ellipse(76,138,8,8,'#d8b28d');ellipse(104,138,8,8,'#d8b28d');
+        ellipse(90,166,22,19,'#d8b28d');ellipse(90,148,21,17,'#d8b28d');
+        ellipse(82,146,2,2,ink,null);ellipse(98,146,2,2,ink,null);ellipse(90,154,5,4,cream);
+        ellipse(67,164,8,8,cream);ellipse(114,164,8,8,cream);
+      }
+      if(activity==='boardCake') {
+        box(64,146,54,28,pink);box(64,141,54,9,cream);line([[91,140],[91,125]],'#ad93ae',3);
+        ellipse(91,119,3,5+slow,'#dfba77',null);ellipse(61,160,8,8,cream);ellipse(122,160,8,8,cream);
+      }
     }
     if(season()==='beach') {
       const scene=BEACH_SCENES.find(scene=>scene.activity===next);
@@ -359,7 +425,7 @@
   function schedule(delay=7000){clearTimeout(timer);if(active&&!document.hidden)timer=setTimeout(advance,delay);}
   // Taps and automatic activities share a cursor, so a tap always moves forward.
   function nextActivity(){
-    const choices=season()==='dmv' ? DMV_SCENES.map(scene=>scene.activity) : season()==='beach' ? BEACH_SCENES.map(scene=>scene.activity) : season()==='ramadan' ? RAMADAN_SCENES.map(scene=>scene.activity) : season()==='mardi' ? MARDI_SCENES.map(scene=>scene.activity) : isNewYear(season()) ? NEW_YEAR_SCENES.map(scene=>scene.activity) : season() ? ['catchLeaf','wave','scarfCoffee','heartbeat','gatherLeaves','read','pumpkin','nap'] : activities;
+    const choices=season()==='boards' ? BOARD_SCENES.map(scene=>scene.activity) : season()==='dmv' ? DMV_SCENES.map(scene=>scene.activity) : season()==='beach' ? BEACH_SCENES.map(scene=>scene.activity) : season()==='ramadan' ? RAMADAN_SCENES.map(scene=>scene.activity) : season()==='mardi' ? MARDI_SCENES.map(scene=>scene.activity) : isNewYear(season()) ? NEW_YEAR_SCENES.map(scene=>scene.activity) : season() ? ['catchLeaf','wave','scarfCoffee','heartbeat','gatherLeaves','read','pumpkin','nap'] : activities;
     let next=choices[index++%choices.length];
     if(next===activity) next=choices[index++%choices.length];
     return next;

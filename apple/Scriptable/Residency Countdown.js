@@ -38,6 +38,7 @@ function calculateCountdown(now, start = START, end = END) {
 
 // One-off seasons in the device's local calendar; end dates are exclusive.
 function seasonForDate(now) {
+  if (now >= new Date(2026, 11, 6) && now < new Date(2026, 11, 25)) return 'boards';
   // Expected civil dates; Ramadan takes precedence during Carnival overlap.
   if (now >= new Date(2027, 4, 1) && now < new Date(2027, 6, 1)) return 'dmv';
   if (now >= new Date(2027, 3, 1) && now < new Date(2027, 4, 1)) return 'beach';
@@ -50,6 +51,15 @@ function seasonForDate(now) {
   return now.getMonth() === 10 && now.getDate() <= 26 ? 'fall' : '';
 }
 function isHalloween(now) { return seasonForDate(now) === 'halloween'; }
+const BOARD_SCENES = [
+  { activity: "celebrate", pun: "Hoppy tears. You passed your pediatric boards!", affirmation: "YOU DID IT, DR. MIMI! All your hard work paid off, meri jaan." },
+  { activity: "boardWonder", pun: "I can’t believe I passed boards!", affirmation: "Believe it, meri jaan. You earned every bit of this moment." },
+  { activity: "nap", pun: "Board exams: passed. Nap time: prescribed.", affirmation: "Rest easy, my brilliant doctor. Those long study nights paid off." },
+  { activity: "boardBalloons", pun: "You rose to the occasion. Let the balloons rise, too!", affirmation: "Congratulations on passing your pediatric boards! Your joy deserves room to soar." },
+  { activity: "boardCertificate", pun: "Official diagnosis: board-exam brilliance.", affirmation: "Every page, every practice question, every brave day brought you here." },
+  { activity: "boardTeddy", pun: "Un-bear-ably proud of our favorite pediatric doctor.", affirmation: "Little patients, big heart. Keep believing in the wonderful doctor you are." },
+  { activity: "boardCake", pun: "You take the cake, Dr. Mimi!", affirmation: "You did it! Take a sweet moment to celebrate how far you have come." }
+];
 const NEW_YEAR_SCENES = [
   { activity: 'fireworks', pun: 'You’re the spark of my year.', affirmation: 'You make the future look bright, meri jaan.' },
   { activity: 'ringBell', pun: 'Ring in the year. You’ve already won my heart.', affirmation: 'Every little victory deserves to be celebrated.' },
@@ -77,6 +87,7 @@ const RAMADAN_SCENES = [
   { activity: 'fasting', pun: 'Running on empty, still full of heart.', affirmation: 'Take it one moment at a time, meri jaan. Your effort matters.' }
 ];
 function seasonalPun(season, index) {
+  if (season === 'boards') return BOARD_SCENES[((index % BOARD_SCENES.length) + BOARD_SCENES.length) % BOARD_SCENES.length].pun;
   if (season === 'dmv') return DMV_SCENES[((index % 3) + 3) % 3].pun;
   if (season === 'beach') return BEACH_SCENES[((index % 3) + 3) % 3].pun;
   if (season === 'ramadan') return RAMADAN_SCENES[((index % 3) + 3) % 3].pun;
@@ -92,10 +103,14 @@ const BUNNY_ACTIONS = ["jump", "wave", "heartbeat", "notes", "read", "eat", "tea
 function activityForDate(now, complete) {
   if (complete) return "celebrate";
   const slot = Math.floor(now.getTime() / 1800000);
-  const actions = seasonForDate(now) === 'dmv' ? DMV_SCENES.map(scene => scene.activity) : seasonForDate(now) === 'beach' ? BEACH_SCENES.map(scene => scene.activity) : seasonForDate(now) === 'ramadan' ? RAMADAN_SCENES.map(scene => scene.activity) : seasonForDate(now) === 'mardi' ? MARDI_SCENES.map(scene => scene.activity) : isNewYear(seasonForDate(now)) ? NEW_YEAR_SCENES.map(scene => scene.activity) : seasonForDate(now) ? ["catchLeaf", "scarfCoffee", "gatherLeaves", "pumpkin"] : BUNNY_ACTIONS;
+  const actions = seasonForDate(now) === 'boards' ? BOARD_SCENES.map(scene => scene.activity) : seasonForDate(now) === 'dmv' ? DMV_SCENES.map(scene => scene.activity) : seasonForDate(now) === 'beach' ? BEACH_SCENES.map(scene => scene.activity) : seasonForDate(now) === 'ramadan' ? RAMADAN_SCENES.map(scene => scene.activity) : seasonForDate(now) === 'mardi' ? MARDI_SCENES.map(scene => scene.activity) : isNewYear(seasonForDate(now)) ? NEW_YEAR_SCENES.map(scene => scene.activity) : seasonForDate(now) ? ["catchLeaf", "scarfCoffee", "gatherLeaves", "pumpkin"] : BUNNY_ACTIONS;
   return slot % 2 === 0 ? "rest" : actions[((Math.floor(slot / 2) % actions.length) + actions.length) % actions.length];
 }
 function bunnyMessage(activity, now) {
+  if (seasonForDate(now) === 'boards') {
+    const scene = BOARD_SCENES.find(scene => scene.activity === activity);
+    return scene ? scene.pun + ' ' + scene.affirmation : 'YOU DID IT, DR. MIMI! All your hard work paid off, meri jaan.';
+  }
   if (seasonForDate(now) === 'dmv') {
     const scene = DMV_SCENES.find(scene => scene.activity === activity);
     return scene ? scene.pun + ' ' + scene.affirmation : 'Three places, one favorite person. Almost home, meri jaan.';
@@ -225,6 +240,11 @@ function doctorBunny(activity = "rest", halloween = false, fall = false, newYear
   }
   if (activity === "stretch") { line([[22,71],[17,64]],"#cf92aa"); line([[157,71],[163,64]],"#cf92aa"); }
   if (activity === "celebrate") { heart(24,68); heart(154,64); }
+  if (activity === 'boardWonder') { line([[139,133],[145,80],[134,68]]);ellipse(126,58,19,17);line([[150,51],[156,45],[162,51],[156,58],[156,62]],"#bd678d"); }
+  if (activity === 'boardBalloons') { for (const [x,y,c] of [[26,44,"#efbfd0"],[152,30,"#d5c8e8"]]) { line([[x,y+25],[133,143]]);ellipse(x-12,y-16,24,32,c); } }
+  if (activity === 'boardCertificate') { box(62,135,61,39,"#faf4e8");line([[72,146],[111,146]],"#b29ac4");line([[76,157],[84,164],[106,152]],"#789e8f",3); }
+  if (activity === 'boardTeddy') { ellipse(69,132,13,13,"#d8b28d");ellipse(98,132,13,13,"#d8b28d");ellipse(71,149,40,31,"#d8b28d");ellipse(72,136,36,29,"#d8b28d");ellipse(81,146,4,4,"#886a76");ellipse(98,146,4,4,"#886a76"); }
+  if (activity === 'boardCake') { box(65,145,55,29,"#efbfd0");box(65,141,55,8,"#fff9ee");line([[92,140],[92,125]],"#b29ac4",3);ellipse(89,116,6,9,"#dfba77"); }
   function leaf(x,y) { paint("#cf6b69","#886a76",1.5,[["M",x,y+12],["Q",x-19,y+2,x-8,y-12],["L",x,y-6],["L",x+7,y-17],["Q",x+20,y+1,x,y+12],["Z"]]); line([[x,y+16],[x,y-6]],"#98576a",1); }
   if (fall || activity === "scarfCoffee") { box(65,122,52,10,"#c293b2");box(101,128,12,28,"#c293b2"); }
   if (activity === "catchLeaf") { ellipse(137,118,20,14);leaf(147,110); }
@@ -339,7 +359,7 @@ const small = family === "small";
 const large = family === "large" || family === "extraLarge";
 const widget = new ListWidget();
 const backdrop = new LinearGradient();
-backdrop.colors = (season === 'dmv' ? ['e5eaf5','edf0f7','f7e3e9'] : season === 'beach' ? ['d6ebe6','e5f2ee','f5e7cf'] : season === 'ramadan' ? ['dce5f1','e9eef6','f5ebd5'] : season === 'mardi' ? ["e8dcf4", "f1edf8", "e1eddc"] : isNewYear(season) ? ["eee2fa", "f3effa", "f7e7ca"] : season ? ["ffe3cd", "f4e3f2", "e3cff5"] : ["fff8f3", "f8e5ef", "eee7f4"]).map(hex => new Color(hex));
+backdrop.colors = (season === 'boards' ? ['f5eaf3','eee6f5','f6ecd6'] : season === 'dmv' ? ['e5eaf5','edf0f7','f7e3e9'] : season === 'beach' ? ['d6ebe6','e5f2ee','f5e7cf'] : season === 'ramadan' ? ['dce5f1','e9eef6','f5ebd5'] : season === 'mardi' ? ["e8dcf4", "f1edf8", "e1eddc"] : isNewYear(season) ? ["eee2fa", "f3effa", "f7e7ca"] : season ? ["ffe3cd", "f4e3f2", "e3cff5"] : ["fff8f3", "f8e5ef", "eee7f4"]).map(hex => new Color(hex));
 backdrop.locations = [0, 0.5, 1];
 backdrop.startPoint = new Point(0, 0);
 backdrop.endPoint = new Point(1, 1);
@@ -456,6 +476,10 @@ if (state.complete) {
     centered(card, "So proud of you. Always.", 12, COLORS.pink, true);
   }
 } else {
+  if (season === 'boards') {
+    centered(card, 'YOU DID IT, DR. MIMI!', small ? 9 : 12, COLORS.pink, true);
+    if (large) centered(card, 'Congratulations on passing your pediatric boards!', 11, COLORS.ink, true);
+  }
   if (season === 'dmv') centered(card, 'All roads lead to you', small ? 9 : 12, COLORS.pink, true);
   if (season === 'beach') centered(card, 'Shore looks good on you', small ? 9 : 12, COLORS.pink, true);
   if (season === 'ramadan') centered(card, 'Ramadan Mubarak, meri jaan', small ? 9 : 12, COLORS.pink, true);

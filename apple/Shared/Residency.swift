@@ -12,6 +12,7 @@ enum Residency {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = timeZone
         let parts = calendar.dateComponents([.year, .month, .day], from: date)
+        if parts.year == 2026 && parts.month == 12 && (6...24).contains(parts.day ?? 0) { return "boards" }
         if parts.year == 2027 && [5,6].contains(parts.month ?? 0) { return "dmv" }
         if parts.year == 2027 && parts.month == 4 { return "beach" }
         // Expected civil dates, with precedence over overlapping Carnival days.
@@ -23,6 +24,8 @@ enum Residency {
         if parts.month == 10 { return "halloween" }
         return parts.month == 11 && (parts.day ?? 31) <= 26 ? "fall" : ""
     }
+    static let boardPuns = ["Hoppy tears. You passed your pediatric boards!", "I can’t believe I passed boards!", "Board exams: passed. Nap time: prescribed.", "You rose to the occasion. Let the balloons rise, too!", "Official diagnosis: board-exam brilliance.", "Un-bear-ably proud of our favorite pediatric doctor.", "You take the cake, Dr. Mimi!"]
+    static let boardAffirmations = ["YOU DID IT, DR. MIMI! All your hard work paid off, meri jaan.", "Believe it, meri jaan. You earned every bit of this moment.", "Rest easy, my brilliant doctor. Those long study nights paid off.", "Congratulations on passing your pediatric boards! Your joy deserves room to soar.", "Every page, every practice question, every brave day brought you here.", "Little patients, big heart. Keep believing in the wonderful doctor you are.", "You did it! Take a sweet moment to celebrate how far you have come."]
     static let newYearPuns = ["You’re the spark of my year.", "Ring in the year. You’ve already won my heart.", "My New Year’s resolution? More you."]
     static let newYearAffirmations = ["You make the future look bright, meri jaan.", "Every little victory deserves to be celebrated.", "Your next chapter is worth believing in, Dr. Mimi."]
     static let dmvPuns = ["You’re a national treasure, Dr. Mimi.", "You’re claw-some, hon.", "Virginia is for lovers. I’m here for you."]
@@ -39,6 +42,7 @@ enum Residency {
                     "You autumn know how proud I am.", "You’re brew-tiful.", "Falling for you, one day at a time."]
         if season == "halloween" { puns += ["You’re doing fang-tastic.", "A little boo, a lot of love."] }
         if isNewYear(season) { puns = newYearPuns }
+        if season == "boards" { puns = boardPuns }
         if season == "dmv" { puns = dmvPuns }
         if season == "beach" { puns = beachPuns }
         if season == "ramadan" { puns = ramadanPuns }
@@ -56,6 +60,12 @@ struct Countdown {
     var newYear: Bool { Residency.isNewYear(season) }
     var seasonalMessage: String {
         let activity = BunnyActivity.at(date, complete: complete)
+        if season == "boards" {
+            if let index = [BunnyActivity.celebrate, .boardWonder, .nap, .boardBalloons, .boardCertificate, .boardTeddy, .boardCake].firstIndex(of: activity) {
+                return Residency.boardPuns[index] + " " + Residency.boardAffirmations[index]
+            }
+            return "YOU DID IT, DR. MIMI! All your hard work paid off, meri jaan."
+        }
         if season == "dmv" {
             if let index = [BunnyActivity.museum, .blueCrab, .trailWalk].firstIndex(of: activity) {
                 return Residency.dmvPuns[index] + " " + Residency.dmvAffirmations[index]
@@ -109,6 +119,7 @@ struct Countdown {
 
 // Widget poses change at half-hour timeline entries; the system controls delivery.
 enum BunnyActivity: String, CaseIterable {
+    case boardWonder, boardBalloons, boardCertificate, boardTeddy, boardCake
     case rest, jump, wave, heartbeat, notes, read, eat, tea, stretch, nap, celebrate, catchLeaf, scarfCoffee, gatherLeaves, pumpkin, fireworks, ringBell, wishCard, crawfish, catchBeads, kingCake, prayer, iftarDate, fasting, sandcastle, seashell, beachRead, museum, blueCrab, trailWalk
 
     static func at(_ date: Date, complete: Bool, timeZone: TimeZone = .current) -> BunnyActivity {
@@ -122,12 +133,18 @@ enum BunnyActivity: String, CaseIterable {
         let ramadan: [BunnyActivity] = [.prayer, .iftarDate, .fasting]
         let mardi: [BunnyActivity] = [.crawfish, .catchBeads, .kingCake]
         let season = Residency.season(date, timeZone: timeZone)
-        let actions = season == "dmv" ? dmv : season == "beach" ? beach : season == "ramadan" ? ramadan : season == "mardi" ? mardi : Residency.isNewYear(season) ? newYear : season.isEmpty ? allCases.filter { $0 != .rest && !seasonal.contains($0) && !newYear.contains($0) && !mardi.contains($0) && !ramadan.contains($0) && !beach.contains($0) && !dmv.contains($0) } : seasonal
+        let boards: [BunnyActivity] = [BunnyActivity.celebrate, .boardWonder, .nap, .boardBalloons, .boardCertificate, .boardTeddy, .boardCake]
+        let actions = season == "boards" ? boards : season == "dmv" ? dmv : season == "beach" ? beach : season == "ramadan" ? ramadan : season == "mardi" ? mardi : Residency.isNewYear(season) ? newYear : season.isEmpty ? allCases.filter { $0 != .rest && !seasonal.contains($0) && !newYear.contains($0) && !mardi.contains($0) && !ramadan.contains($0) && !beach.contains($0) && !dmv.contains($0) && !boards.contains($0) } : seasonal
         return actions[((slot / 2) % actions.count + actions.count) % actions.count]
     }
 
     var label: String {
         switch self {
+        case .boardWonder: return "Doctor bunny scratching its head in happy disbelief"
+        case .boardBalloons: return "Doctor bunny celebrating with balloons"
+        case .boardCertificate: return "Doctor bunny holding a passed-exam certificate"
+        case .boardTeddy: return "Doctor bunny with a teddy patient"
+        case .boardCake: return "Doctor bunny celebrating with cake"
         case .museum: return "Doctor bunny visiting a DC museum"
         case .blueCrab: return "Doctor bunny enjoying Maryland blue crab"
         case .trailWalk: return "Doctor bunny walking a Virginia trail"

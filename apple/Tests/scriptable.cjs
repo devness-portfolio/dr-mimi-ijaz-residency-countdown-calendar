@@ -47,12 +47,14 @@ async function run(family, date, inApp) {
  assert.ok(images.length > 0);
  const season = require('../../js/countdown.js').seasonForDate(new Date(date));
  if(season==='mardi') assert.ok(texts.includes('A little krewe, a lot of love'));
+ if(season==='boards') assert.ok(texts.includes('YOU DID IT, DR. MIMI!'));
  if(season==='ramadan') assert.ok(texts.includes('Ramadan Mubarak, meri jaan'));
  if(season==='dmv') assert.ok(texts.includes('All roads lead to you'));
  if(season==='beach') assert.ok(texts.includes('Shore looks good on you'));
 }
 (async()=>{
 for(const inApp of [false,true]) for(const family of ['small','medium','large','extraLarge',undefined]) {
+ for(const date of [new Date(2026,11,6),new Date(2026,11,6,12,30)]) await run(family,date,inApp);
  for(const date of [new Date(2027,4,1),new Date(2027,4,15,12,30),new Date(2027,5,30,23,59,59),new Date(2027,6,1)]) await run(family,date,inApp);
  for(const date of [new Date(2027,2,31,23,59,59),new Date(2027,3,1),new Date(2027,3,15,12,30),new Date(2027,3,30,23,59,59),new Date(2027,4,1)]) await run(family,date,inApp);
  for(const date of [new Date(2027,1,7,23,59,59),new Date(2027,1,8),new Date(2027,2,8,23,59,59),new Date(2027,2,9)]) await run(family,date,inApp);
@@ -60,7 +62,7 @@ for(const inApp of [false,true]) for(const family of ['small','medium','large','
  for(const date of [new Date(2022,6,1),new Date(2026,9,7),new Date(2026,9,31,23,59,59),new Date(2026,10,1),new Date(2026,10,26,23,59,59),new Date(2026,10,27),new Date(2026,11,24,23,59,59),new Date(2026,11,25),new Date(2026,11,31,23,59,59),new Date(2027,0,1),new Date(2027,0,2),new Date(2027,5,30,23,59,59),new Date(2027,6,1),new Date(2028,0,1)]) await run(family,date,inApp);
 }
 assert.ok(!/\p{Extended_Pictographic}/u.test(code));
-console.log('320 widget/in-app family/date scenarios passed: launch routing, countdown, celebration, native timers, refresh boundaries, artwork execution, and no emoji.');
+console.log('340 widget/in-app family/date scenarios passed: launch routing, countdown, celebration, native timers, refresh boundaries, artwork execution, and no emoji.');
 
 })().catch(e=>{console.error(e);process.exit(1)});
 
@@ -167,4 +169,21 @@ const dmvActions=new Set();
 for(let slot=0;slot<12;slot++) { scope.date=new Date(2027,4,15,0,slot*30);dmvActions.add(vm.runInContext('activityForDate(date,false)',scope)); }
 assert.deepEqual([...dmvActions].sort(),['rest','museum','blueCrab','trailWalk'].sort());
 console.log('DMV paired messages, three drawings and scheduling passed.');
+
+const boardDrawings=new Set(), boardActions=new Set();
+for(const scene of web.BOARD_SCENES) {
+ const result=vm.runInContext(`doctorBunny('${scene.activity}')`,scope);
+ boardDrawings.add(JSON.stringify(result));
+ for(const part of result)for(const c of part.commands)for(const n of c.slice(1))assert(Number.isFinite(n));
+ scope.date=new Date(2026,11,6);
+ assert.equal(vm.runInContext(`bunnyMessage('${scene.activity}',date)`,scope),scene.pun+' '+scene.affirmation);
+}
+assert.equal(boardDrawings.size,7);
+for(let slot=0;slot<32;slot++) { scope.date=new Date(2026,11,6,0,slot*30);boardActions.add(vm.runInContext('activityForDate(date,false)',scope)); }
+assert.deepEqual([...boardActions].sort(),['rest',...web.BOARD_SCENES.map(s=>s.activity)].sort());
+for(const date of [new Date(2026,11,5,23,59,59),new Date(2026,11,6),new Date(2026,11,24,23,59,59),new Date(2026,11,25),new Date(2027,11,6)]) {
+ scope.date=date;assert.equal(vm.runInContext('seasonForDate(date)',scope),web.seasonForDate(date));
+}
+console.log('Boards boundaries, seven paired drawings/messages, and scheduling passed.');
+
 }

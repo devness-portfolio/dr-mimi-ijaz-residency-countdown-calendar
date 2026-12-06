@@ -71,7 +71,7 @@ print("Thanksgiving cutoff, fall transition, and rotating pun checks passed.")
 for zoneName in ["America/Chicago", "America/New_York", "UTC", "Asia/Karachi"] {
     let zone = TimeZone(identifier:zoneName)!
     var calendar = Calendar(identifier:.gregorian);calendar.timeZone = zone
-    for (year,month,day,expected) in [(2026,12,24,""),(2026,12,25,"nye"),(2026,12,31,"nye"),(2027,1,1,"newyear"),(2027,1,2,"")] {
+    for (year,month,day,expected) in [(2026,12,5,""),(2026,12,25,"nye"),(2026,12,31,"nye"),(2027,1,1,"newyear"),(2027,1,2,"")] {
         let date = calendar.date(from:DateComponents(year:year,month:month,day:day))!
         assert(Countdown(date:date,timeZone:zone).season == expected)
         if !expected.isEmpty {
@@ -134,3 +134,17 @@ for zoneName in ["America/Chicago", "America/New_York", "UTC", "Asia/Karachi"] {
 }
 assert(Set(Residency.dmvPuns).count == 3 && Set(Residency.dmvAffirmations).count == 3)
 print("DMV boundaries and three activities passed in four timezones.")
+
+for zoneName in ["America/Chicago", "America/New_York", "UTC", "Asia/Karachi"] {
+    let zone=TimeZone(identifier:zoneName)!
+    var calendar=Calendar(identifier:.gregorian);calendar.timeZone=zone
+    for (year,day,expected) in [(2026,5,""),(2026,6,"boards"),(2026,24,"boards"),(2026,25,"nye"),(2027,6,"")] {
+        let date=calendar.date(from:DateComponents(year:year,month:12,day:day))!
+        assert(Countdown(date:date,timeZone:zone).season == expected)
+    }
+    let date=calendar.date(from:DateComponents(year:2026,month:12,day:6))!
+    let actions=Set((0..<32).map { BunnyActivity.at(date.addingTimeInterval(Double($0)*1800),complete:false,timeZone:zone) })
+    assert(actions == Set([.rest,.celebrate,.boardWonder,.nap,.boardBalloons,.boardCertificate,.boardTeddy,.boardCake]))
+}
+assert(Set(Residency.boardPuns).count == 7 && Set(Residency.boardAffirmations).count == 7)
+print("Boards boundaries and seven activities passed in four timezones.")

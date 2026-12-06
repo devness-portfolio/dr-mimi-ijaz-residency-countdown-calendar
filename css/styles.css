@@ -199,3 +199,18 @@ footer { display: flex; justify-content: center; align-items: center; gap: 14px;
 .dmv .sky .spark { background:#b9bbd3; }
 .dmv #bunny-message { color:#68677d; }
 @media (prefers-contrast:more) { .dmv #countdown { background:#fffcfa; border-color:#68677d; } }
+
+/* A short, one-off celebration of passing pediatric board exams. */
+:root.boards { --pink:#9a527e; --ink:#655063; --muted:#806070; background:#f5eaf3; }
+.boards body { background:radial-gradient(ellipse at 10% 15%,#eee6f5,transparent 50%),radial-gradient(ellipse at 95% 75%,#f6ecd6,transparent 50%); }
+.boards #countdown { background:#fffaf8f5; border-color:#e4cdda; }
+.boards #seasonal-note svg { display:none; }
+.boards #seasonal-note { color:#87506f; }
+.boards .details > div:nth-child(2n) { background:#f4eddf; }
+.boards #progress-fill { background:linear-gradient(90deg,#c193ba,#d7ba7e); }
+.boards .year-sparkles { display:none; }
+
+#board-confetti { position:fixed; inset:0; overflow:hidden; pointer-events:none; z-index:2; }
+#board-confetti i { position:absolute; top:-20px; width:6px; height:10px; opacity:0.65; border-radius:2px; animation:board-confetti-fall 7s linear infinite; }
+@keyframes board-confetti-fall { to { transform:translate(25px,calc(100vh + 40px)) rotate(400deg); } }
+@media (prefers-reduced-motion:reduce) { #board-confetti { display:none; } }
